@@ -34,7 +34,7 @@ struct MenuBarView: View {
                 Text("Noch keine Dokumente").font(.callout).foregroundStyle(.secondary)
             } else {
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: 6) {
                         ForEach(agent.doneFiles) { DoneRow(file: $0) }
                     }
                 }
