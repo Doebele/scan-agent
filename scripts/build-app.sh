@@ -30,7 +30,7 @@ codesign --force --deep --sign - "$APP"
 echo "✓ Fertig: $APP"
 
 if [[ "${1:-}" == "--install" ]]; then
-  pkill -x ScanAgent 2>/dev/null || true
+  pkill -x ScanAgent 2>/dev/null && sleep 2 || true
   rm -rf /Applications/ScanAgent.app
   cp -R "$APP" /Applications/
   open /Applications/ScanAgent.app
