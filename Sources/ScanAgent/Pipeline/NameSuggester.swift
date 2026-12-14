@@ -32,14 +32,17 @@ enum NameSuggester {
 
     /// `avoid`: aktueller Dateiname, wenn bewusst andere Vorschläge gewünscht sind.
     static func suggest(text: String, imageJPEG: Data?, client: AIClient, avoid: String? = nil) async throws -> [NameSuggestion] {
-        let excerpt = String(text.prefix(8000))
+        // Das Apple-Modell hat ein kleines Kontextfenster (ca. 4000 Tokens).
+        let limit = client.provider.kind == .apple ? 2500 : 8000
+        let excerpt = String(text.prefix(limit))
         var user = excerpt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             ? "Der Text konnte nicht erkannt werden. Nutze das Bild."
             : "Inhalt des Dokuments:\n\n\(excerpt)"
         if let avoid {
             user += "\n\nDer aktuelle Dateiname ist „\(avoid)“. Mache 3 andere, möglichst treffendere Vorschläge."
         }
-        let answer = try await client.complete(system: system, user: user, imageJPEG: imageJPEG)
+        let image = client.provider.kind == .apple ? nil : imageJPEG
+        let answer = try await client.complete(system: system, user: user, imageJPEG: image)
         return parse(answer)
     }
 

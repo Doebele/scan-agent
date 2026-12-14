@@ -14,7 +14,7 @@ Ist die KI nicht erreichbar, bleibt die Datei im Eingang und wird später erneut
 
 ## KI-Modelle
 
-- **Lokal:** Ollama, LM Studio (Modelle werden automatisch erkannt, Knopf zum Aktualisieren)
+- **Lokal:** Apple Intelligence (ab macOS 26, nur Text), Ollama, LM Studio (Modelle werden automatisch erkannt, Knopf zum Aktualisieren)
 - **Cloud:** Anthropic, OpenAI, Google Gemini, OpenRouter, Mistral, DeepSeek, Grok
 - API-Keys liegen im macOS-Schlüsselbund. Neben jedem Anbieter gibt es einen Link zum Erstellen des Keys.
 - „Bilderkennung testen“ prüft, ob ein Modell Bilder lesen kann.

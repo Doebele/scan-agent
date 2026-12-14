@@ -34,6 +34,10 @@ struct AIClient: Sendable {
 
     /// Lädt die installierten (lokal) bzw. verfügbaren (Cloud) Modelle.
     func listModels() async throws -> [String] {
+        if provider.kind == .apple {
+            if let reason = AppleModel.unavailableReason() { throw AppleModel.Failure.unavailable(reason) }
+            return [AppleModel.modelName]
+        }
         if provider.needsKey, apiKey == nil { throw AIError.missingKey(provider.label) }
         var req = URLRequest(url: URL(string: "\(baseURL)/models")!)
         addHeaders(&req)
@@ -55,6 +59,7 @@ struct AIClient: Sendable {
         switch provider.kind {
         case .openAICompatible: return try await completeOpenAI(system: system, user: user, image: imageJPEG)
         case .anthropic: return try await completeAnthropic(system: system, user: user, image: imageJPEG)
+        case .apple: return try await AppleModel.complete(system: system, user: user) // nur Text
         }
     }
 
@@ -116,6 +121,7 @@ struct AIClient: Sendable {
 
     /// Prüft, ob das Modell Bilder lesen kann: Es bekommt ein Bild mit einer Zahl und muss sie nennen.
     func testVision() async throws -> Bool {
+        if provider.kind == .apple { return false } // Apple-Modell kann keine Bilder lesen
         let number = String(Int.random(in: 1000...9999))
         guard let jpeg = Self.renderTestImage(number) else { return false }
         let answer = try await complete(
@@ -150,6 +156,8 @@ struct AIClient: Sendable {
         case .anthropic:
             req.setValue(apiKey, forHTTPHeaderField: "x-api-key")
             req.setValue("2023-06-01", forHTTPHeaderField: "anthropic-version")
+        case .apple:
+            break
         }
     }
 

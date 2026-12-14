@@ -3,7 +3,7 @@ import Foundation
 /// Ein KI-Anbieter. Fast alle sprechen das OpenAI-Protokoll, nur Anthropic hat ein eigenes.
 /// Aufbau wie in Application-Pal: eine Tabelle steuert Aufruf, Modellliste und Einstellungen.
 struct AIProvider: Identifiable, Hashable, Sendable {
-    enum Kind: Sendable { case openAICompatible, anthropic }
+    enum Kind: Sendable { case openAICompatible, anthropic, apple }
 
     let id: String
     let label: String
@@ -18,6 +18,8 @@ struct AIProvider: Identifiable, Hashable, Sendable {
     var needsKey: Bool { !isLocal }
 
     static let all: [AIProvider] = [
+        .init(id: "apple", label: "Apple Intelligence (lokal)", kind: .apple,
+              baseURL: "", isLocal: true, keyURL: nil, keyPlaceholder: ""),
         .init(id: "ollama", label: "Ollama (lokal)", kind: .openAICompatible,
               baseURL: "http://localhost:11434/v1", isLocal: true, keyURL: nil, keyPlaceholder: ""),
         .init(id: "lmstudio", label: "LM Studio (lokal)", kind: .openAICompatible,

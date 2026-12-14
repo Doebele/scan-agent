@@ -148,7 +148,10 @@ private struct AISettings: View {
                         ForEach(AIProvider.all.filter { !$0.isLocal }) { Text($0.label).tag($0.id) }
                     }
                 }
-                if provider.isLocal {
+                if provider.kind == .apple {
+                    Text("Läuft direkt auf dem Mac (ab macOS 26, Apple Intelligence muss eingeschaltet sein). Kostenlos und privat, versteht aber keine Bilder.")
+                        .font(.caption).foregroundStyle(.secondary)
+                } else if provider.isLocal {
                     TextField("Adresse", text: Binding(
                         get: { settings.baseURLOverrides[provider.id] ?? "" },
                         set: { settings.baseURLOverrides[provider.id] = $0 }),
@@ -217,13 +220,14 @@ private struct AISettings: View {
         defer { loading = false }
         do {
             models = try await client().listModels()
+            if settings.currentModel.isEmpty, models.count == 1 { settings.currentModel = models[0] }
             if models.isEmpty {
                 show(p.isLocal ? "Keine Modelle installiert." : "Keine Modelle gefunden.", error: true)
             } else {
                 show("\(models.count) Modelle gefunden.")
             }
         } catch {
-            show(p.isLocal ? "\(p.label) ist nicht erreichbar. Läuft das Programm?" : error.localizedDescription, error: true)
+            show(p.isLocal && p.kind != .apple ? "\(p.label) ist nicht erreichbar. Läuft das Programm?" : error.localizedDescription, error: true)
         }
     }
 
