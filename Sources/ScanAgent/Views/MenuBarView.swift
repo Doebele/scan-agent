@@ -128,6 +128,7 @@ struct HistoryRow: View {
 /// Eine Datei im Done-Ordner: anzeigen, neue Namensvorschläge holen, umbenennen.
 struct DoneRow: View {
     @EnvironmentObject private var agent: AgentController
+    @EnvironmentObject private var settings: AppSettings
     let file: DoneFile
 
     @State private var expanded = false
@@ -174,6 +175,7 @@ struct DoneRow: View {
                     }
                     HStack {
                         Button("Neue Vorschläge") { load() }.controlSize(.small).disabled(loading)
+                        ModelMenu().controlSize(.small)
                         if let message { Text(message).font(.caption2).foregroundStyle(.red).lineLimit(2) }
                     }
                 }
@@ -212,6 +214,47 @@ struct DoneRow: View {
         } else {
             expanded = false
             suggestions = []
+        }
+    }
+}
+
+/// Schnelles Umschalten des KI-Modells: alle Anbieter, für die schon ein Modell gewählt ist.
+struct ModelMenu: View {
+    @EnvironmentObject private var settings: AppSettings
+    @Environment(\.openSettings) private var openSettings
+
+    var body: some View {
+        Menu {
+            ForEach(options, id: \.provider.id) { option in
+                Button {
+                    settings.providerID = option.provider.id
+                } label: {
+                    if option.provider.id == settings.providerID {
+                        Label("\(option.provider.label) · \(option.model)", systemImage: "checkmark")
+                    } else {
+                        Text("\(option.provider.label) · \(option.model)")
+                    }
+                }
+            }
+            Divider()
+            Button("Weitere Modelle in den Einstellungen …") {
+                NSApp.activate(ignoringOtherApps: true)
+                openSettings()
+            }
+        } label: {
+            Label(settings.currentModel.isEmpty ? "Modell" : settings.currentModel, systemImage: "cpu")
+                .lineLimit(1)
+        }
+        .menuStyle(.borderlessButton)
+        .fixedSize()
+        .help("KI-Modell wechseln")
+    }
+
+    private var options: [(provider: AIProvider, model: String)] {
+        AIProvider.all.compactMap { p in
+            guard let m = settings.models[p.id], !m.isEmpty else { return nil }
+            if p.needsKey && Keychain.get(p.id) == nil { return nil }
+            return (p, m)
         }
     }
 }

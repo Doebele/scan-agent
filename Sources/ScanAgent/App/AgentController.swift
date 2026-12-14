@@ -168,10 +168,15 @@ final class AgentController: ObservableObject {
                                   apiKey: config.apiKey, model: config.model)
             let image = (config.sendImage || ocr.fullText.count < 20) ? PDFTools.previewJPEG(doc) : nil
             let current = url.deletingPathExtension().lastPathComponent
-            let list = try await NameSuggester.suggest(text: ocr.fullText, imageJPEG: image,
-                                                       client: client, avoid: current)
-            return list.map { $0.fileName(template: config.nameTemplate) }
-                .filter { !$0.isEmpty && $0 != current }
+            // Mindestens 2 Vorschläge: notfalls ein zweites Mal fragen.
+            var names: [String] = []
+            for _ in 0..<2 where names.count < 2 {
+                let list = try await NameSuggester.suggest(text: ocr.fullText, imageJPEG: image,
+                                                           client: client, avoid: current)
+                for n in list.map({ $0.fileName(template: config.nameTemplate) })
+                where !n.isEmpty && n != current && !names.contains(n) { names.append(n) }
+            }
+            return Array(names.prefix(3))
         }.value
     }
 
