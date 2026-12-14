@@ -38,7 +38,8 @@ struct MenuBarView: View {
                         ForEach(agent.doneFiles) { DoneRow(file: $0) }
                     }
                 }
-                .frame(maxHeight: 380)
+                // Im Menüleisten-Fenster braucht die ScrollView eine feste Höhe, sonst bleibt sie leer.
+                .frame(height: min(CGFloat(agent.doneFiles.count) * 50 + 8, 400))
             }
 
             Divider()
