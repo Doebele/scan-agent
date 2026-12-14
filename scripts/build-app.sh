@@ -16,6 +16,15 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/ScanAgent"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 
+# App-Icon aus Resources/AppIcon.png (1024×1024) erzeugen
+ICONSET="build/AppIcon.iconset"
+rm -rf "$ICONSET" && mkdir -p "$ICONSET"
+for s in 16 32 128 256 512; do
+  sips -z $s $s Resources/AppIcon.png --out "$ICONSET/icon_${s}x${s}.png" >/dev/null
+  sips -z $((s*2)) $((s*2)) Resources/AppIcon.png --out "$ICONSET/icon_${s}x${s}@2x.png" >/dev/null
+done
+iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
+
 # Ad-hoc-Signatur, damit macOS die App startet und „Beim Anmelden starten“ funktioniert.
 codesign --force --deep --sign - "$APP"
 echo "✓ Fertig: $APP"

@@ -10,6 +10,8 @@
     <string>ch.medvesek.scan-agent</string>
     <key>CFBundleExecutable</key>
     <string>ScanAgent</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
