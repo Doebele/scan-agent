@@ -135,6 +135,7 @@ private struct AISettings: View {
     @State private var loading = false
     @State private var message: String?
     @State private var messageIsError = false
+    @State private var appleStatus: String?
 
     var body: some View {
         let provider = settings.provider
@@ -186,13 +187,23 @@ private struct AISettings: View {
                     }
                     .help("Modellliste aktualisieren (z. B. nach neuer Installation in Ollama/LM Studio)")
                 }
-                HStack {
-                    Button("Bilderkennung testen") { Task { await testVision() } }
-                        .disabled(settings.currentModel.isEmpty || loading)
-                    Toggle("Bild der ersten Seite mitsenden", isOn: $settings.sendImageToModel)
+                if provider.kind == .apple {
+                    if let appleStatus {
+                        Label(appleStatus, systemImage: "hourglass").font(.callout).foregroundStyle(.orange)
+                        Text("Prüfe in den Systemeinstellungen unter „Apple Intelligence & Siri“, ob sie eingeschaltet ist. Nach dem Einschalten lädt macOS das Modell herunter, das kann einige Minuten dauern. Diese Anzeige aktualisiert sich von selbst.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    } else {
+                        Label("Bereit", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                    }
+                } else {
+                    HStack {
+                        Button("Bilderkennung testen") { Task { await testVision() } }
+                            .disabled(settings.currentModel.isEmpty || loading)
+                        Toggle("Bild der ersten Seite mitsenden", isOn: $settings.sendImageToModel)
+                    }
+                    Text("Der Text wird immer lokal per OCR erkannt. Das Bild hilft bei schwer lesbaren Scans, braucht aber ein Modell mit Bilderkennung.")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
-                Text("Der Text wird immer lokal per OCR erkannt. Das Bild hilft bei schwer lesbaren Scans, braucht aber ein Modell mit Bilderkennung.")
-                    .font(.caption).foregroundStyle(.secondary)
             }
             if let message {
                 Text(message).font(.callout).foregroundStyle(messageIsError ? .red : .green)
@@ -204,6 +215,13 @@ private struct AISettings: View {
             message = nil
             models = []
             await loadModels()
+            // Apple Intelligence: Bereitschaft alle 10 Sekunden prüfen, bis das Modell geladen ist.
+            guard settings.provider.kind == .apple else { appleStatus = nil; return }
+            while !Task.isCancelled {
+                appleStatus = AppleModel.unavailableReason()
+                if appleStatus == nil { break }
+                try? await Task.sleep(for: .seconds(10))
+            }
         }
     }
 
@@ -220,7 +238,7 @@ private struct AISettings: View {
         defer { loading = false }
         do {
             models = try await client().listModels()
-            if settings.currentModel.isEmpty, models.count == 1 { settings.currentModel = models[0] }
+            if models.count == 1, settings.currentModel.isEmpty || p.kind == .apple { settings.currentModel = models[0] }
             if models.isEmpty {
                 show(p.isLocal ? "Keine Modelle installiert." : "Keine Modelle gefunden.", error: true)
             } else {

@@ -35,7 +35,7 @@ struct AIClient: Sendable {
     /// Lädt die installierten (lokal) bzw. verfügbaren (Cloud) Modelle.
     func listModels() async throws -> [String] {
         if provider.kind == .apple {
-            if let reason = AppleModel.unavailableReason() { throw AppleModel.Failure.unavailable(reason) }
+            // Es gibt genau ein Modell. Ob es gerade bereit ist, zeigt die Einstellungsseite separat an.
             return [AppleModel.modelName]
         }
         if provider.needsKey, apiKey == nil { throw AIError.missingKey(provider.label) }
