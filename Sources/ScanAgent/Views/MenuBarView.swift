@@ -25,17 +25,20 @@ struct MenuBarView: View {
 
             Divider()
 
-            // Letzte Dokumente
-            Text("Zuletzt verarbeitet").font(.caption).foregroundStyle(.secondary)
-            if agent.history.isEmpty {
+            // Fehler der letzten 24 Stunden
+            ForEach(recentErrors) { HistoryRow(entry: $0) }
+
+            // Alle Dokumente im Done-Ordner
+            Text("Dokumente in Done (\(agent.doneFiles.count))").font(.caption).foregroundStyle(.secondary)
+            if agent.doneFiles.isEmpty {
                 Text("Noch keine Dokumente").font(.callout).foregroundStyle(.secondary)
             } else {
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 8) {
-                        ForEach(agent.history.prefix(10)) { HistoryRow(entry: $0) }
+                    LazyVStack(alignment: .leading, spacing: 6) {
+                        ForEach(agent.doneFiles) { DoneRow(file: $0) }
                     }
                 }
-                .frame(maxHeight: 260)
+                .frame(maxHeight: 380)
             }
 
             Divider()
@@ -55,7 +58,12 @@ struct MenuBarView: View {
             }
         }
         .padding(14)
-        .frame(width: 360)
+        .frame(width: 400)
+        .onAppear { agent.refreshDoneFiles() }
+    }
+
+    private var recentErrors: [HistoryEntry] {
+        agent.history.filter { $0.error != nil && $0.date > Date().addingTimeInterval(-86_400) }.prefix(3).map { $0 }
     }
 
     private var modelLabel: String {
@@ -114,5 +122,96 @@ struct HistoryRow: View {
 
     private func size(_ bytes: Int64) -> String {
         ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
+    }
+}
+
+/// Eine Datei im Done-Ordner: anzeigen, neue Namensvorschläge holen, umbenennen.
+struct DoneRow: View {
+    @EnvironmentObject private var agent: AgentController
+    let file: DoneFile
+
+    @State private var expanded = false
+    @State private var loading = false
+    @State private var suggestions: [String] = []
+    @State private var customName = ""
+    @State private var message: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .top, spacing: 6) {
+                Image(systemName: "doc.text.fill").foregroundStyle(.blue)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(file.name).font(.callout).lineLimit(2)
+                    Text(details).font(.caption2).foregroundStyle(.secondary).lineLimit(2)
+                }
+                Spacer(minLength: 4)
+                Button { NSWorkspace.shared.open(file.url) } label: { Image(systemName: "eye") }
+                    .buttonStyle(.borderless).help("Öffnen")
+                Button {
+                    expanded.toggle()
+                    if expanded { customName = file.name; if suggestions.isEmpty { load() } }
+                } label: { Image(systemName: expanded ? "chevron.up" : "sparkles") }
+                    .buttonStyle(.borderless).help("Andere Namen vorschlagen")
+            }
+
+            if expanded {
+                VStack(alignment: .leading, spacing: 5) {
+                    if loading {
+                        HStack { ProgressView().controlSize(.small); Text("KI denkt nach …").font(.caption) }
+                    }
+                    ForEach(suggestions, id: \.self) { s in
+                        Button { apply(s) } label: {
+                            Label(s, systemImage: "arrow.right.circle").font(.caption).lineLimit(2)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .buttonStyle(.borderless)
+                        .help("Datei so umbenennen")
+                    }
+                    HStack(spacing: 4) {
+                        TextField("Eigener Name", text: $customName).textFieldStyle(.roundedBorder).font(.caption)
+                            .onSubmit { apply(customName) }
+                        Button("Umbenennen") { apply(customName) }.controlSize(.small)
+                    }
+                    HStack {
+                        Button("Neue Vorschläge") { load() }.controlSize(.small).disabled(loading)
+                        if let message { Text(message).font(.caption2).foregroundStyle(.red).lineLimit(2) }
+                    }
+                }
+                .padding(.leading, 22)
+            }
+        }
+        .padding(6)
+        .background(expanded ? AnyShapeStyle(.quaternary.opacity(0.4)) : AnyShapeStyle(.clear),
+                    in: RoundedRectangle(cornerRadius: 6))
+    }
+
+    private var details: String {
+        var parts = [file.date.formatted(date: .abbreviated, time: .shortened),
+                     ByteCountFormatter.string(fromByteCount: file.size, countStyle: .file)]
+        if let c = file.entry?.compression, !c.isEmpty { parts.append(c) }
+        return parts.joined(separator: " · ")
+    }
+
+    private func load() {
+        loading = true
+        message = nil
+        Task {
+            do {
+                suggestions = try await agent.newSuggestions(for: file)
+                if suggestions.isEmpty { message = "Keine neuen Vorschläge." }
+            } catch {
+                message = error.localizedDescription
+            }
+            loading = false
+        }
+    }
+
+    private func apply(_ name: String) {
+        if let error = agent.rename(file, to: name) {
+            message = error
+        } else {
+            expanded = false
+            suggestions = []
+        }
     }
 }

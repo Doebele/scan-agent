@@ -30,11 +30,15 @@ enum NameSuggester {
     - Sprache des Dokuments verwenden, keine Sonderzeichen wie / : * ?
     """
 
-    static func suggest(text: String, imageJPEG: Data?, client: AIClient) async throws -> [NameSuggestion] {
+    /// `avoid`: aktueller Dateiname, wenn bewusst andere Vorschläge gewünscht sind.
+    static func suggest(text: String, imageJPEG: Data?, client: AIClient, avoid: String? = nil) async throws -> [NameSuggestion] {
         let excerpt = String(text.prefix(8000))
-        let user = excerpt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        var user = excerpt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             ? "Der Text konnte nicht erkannt werden. Nutze das Bild."
             : "Inhalt des Dokuments:\n\n\(excerpt)"
+        if let avoid {
+            user += "\n\nDer aktuelle Dateiname ist „\(avoid)“. Mache 3 andere, möglichst treffendere Vorschläge."
+        }
         let answer = try await client.complete(system: system, user: user, imageJPEG: imageJPEG)
         return parse(answer)
     }

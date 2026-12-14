@@ -22,7 +22,8 @@ final class AgentController: ObservableObject {
     @Published private(set) var status: Status = .idle
     @Published private(set) var history: [HistoryEntry] = []
     @Published private(set) var inputCount = 0
-    @Published private(set) var doneCount = 0
+    @Published private(set) var doneFiles: [DoneFile] = []
+    var doneCount: Int { doneFiles.count }
     @Published private(set) var failedCount = 0
     @Published var isPaused = false {
         didSet { status = isPaused ? .paused : .idle; if !isPaused { scan() } }
@@ -137,8 +138,62 @@ final class AgentController: ObservableObject {
 
     private func updateCounts() {
         inputCount = inputFiles().count
-        doneCount = files(in: settings.doneFolder).filter { $0.pathExtension.lowercased() == "pdf" }.count
+        refreshDoneFiles()
         failedCount = files(in: settings.failedFolder).count
+    }
+
+    /// Alle PDFs im Done-Ordner, neueste zuerst, mit Infos aus dem Verlauf.
+    func refreshDoneFiles() {
+        let byName = Dictionary(history.compactMap { e in e.finalName.map { ($0, e) } }, uniquingKeysWith: { a, _ in a })
+        doneFiles = files(in: settings.doneFolder)
+            .filter { $0.pathExtension.lowercased() == "pdf" }
+            .map { url in
+                let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
+                return DoneFile(url: url, date: values?.contentModificationDate ?? .distantPast,
+                                size: Int64(values?.fileSize ?? 0), entry: byName[url.lastPathComponent])
+            }
+            .sorted { $0.date > $1.date }
+    }
+
+    // MARK: Nachträglich umbenennen
+
+    /// Holt neue Namensvorschläge für eine Datei im Done-Ordner.
+    func newSuggestions(for file: DoneFile) async throws -> [String] {
+        let config = settings.snapshot()
+        let url = file.url
+        return try await Task.detached {
+            let doc = try PDFTools.load(url)
+            let ocr = try OCR.recognize(doc) // nutzt die Textebene, falls vorhanden
+            let client = AIClient(provider: config.provider, baseURL: config.baseURL,
+                                  apiKey: config.apiKey, model: config.model)
+            let image = (config.sendImage || ocr.fullText.count < 20) ? PDFTools.previewJPEG(doc) : nil
+            let current = url.deletingPathExtension().lastPathComponent
+            let list = try await NameSuggester.suggest(text: ocr.fullText, imageJPEG: image,
+                                                       client: client, avoid: current)
+            return list.map { $0.fileName(template: config.nameTemplate) }
+                .filter { !$0.isEmpty && $0 != current }
+        }.value
+    }
+
+    /// Benennt eine Datei im Done-Ordner um. Gibt bei Erfolg nil zurück, sonst eine Fehlermeldung.
+    @discardableResult
+    func rename(_ file: DoneFile, to newName: String) -> String? {
+        let name = FileNamer.tidy(FileNamer.clean(newName.hasSuffix(".pdf") ? String(newName.dropLast(4)) : newName))
+        guard !name.isEmpty else { return "Der Name darf nicht leer sein." }
+        guard name != file.url.deletingPathExtension().lastPathComponent else { return nil }
+        let folder = file.url.deletingLastPathComponent()
+        let target = FileNamer.uniqueURL(in: folder, name: name)
+        do {
+            try FileManager.default.moveItem(at: file.url, to: target)
+        } catch {
+            return "Umbenennen fehlgeschlagen: \(error.localizedDescription)"
+        }
+        if let i = history.firstIndex(where: { $0.finalName == file.url.lastPathComponent }) {
+            history[i].finalName = target.lastPathComponent
+            HistoryStore.save(history)
+        }
+        refreshDoneFiles()
+        return nil
     }
 
     /// Nur Dateien direkt im Ordner, keine Unterordner und keine versteckten Dateien.
@@ -149,6 +204,20 @@ final class AgentController: ObservableObject {
         return items.filter { (try? $0.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true }
             .sorted { $0.lastPathComponent < $1.lastPathComponent }
     }
+}
+
+/// Eine Datei im Done-Ordner.
+struct DoneFile: Identifiable, Hashable {
+    var id: String { url.path }
+    let url: URL
+    let date: Date
+    let size: Int64
+    let entry: HistoryEntry?
+
+    var name: String { url.deletingPathExtension().lastPathComponent }
+
+    static func == (a: DoneFile, b: DoneFile) -> Bool { a.url == b.url && a.date == b.date && a.size == b.size }
+    func hash(into h: inout Hasher) { h.combine(url) }
 }
 
 /// Verlauf als JSON unter ~/Library/Application Support/ScanAgent.
