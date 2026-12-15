@@ -19,7 +19,7 @@ struct SettingsView: View {
 
 // MARK: - Allgemein
 
-private struct GeneralSettings: View {
+struct GeneralSettings: View {
     @EnvironmentObject private var settings: AppSettings
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
@@ -82,11 +82,11 @@ private struct FolderRow: View {
 
 // MARK: - Verarbeitung
 
-private struct ProcessingSettings: View {
+struct ProcessingSettings: View {
     @EnvironmentObject private var settings: AppSettings
 
-    private let example = NameSuggestion(datum: "2026-09-24", absender: "UBS Switzerland AG",
-                                         art: "Kündigung", thema: "Restrukturierung")
+    private let example = NameSuggestion(datum: "2026-12-12", absender: "Stadtwerke Musterstadt",
+                                         art: "Rechnung", thema: "Strom November")
 
     var body: some View {
         Form {
@@ -132,7 +132,7 @@ private struct ProcessingSettings: View {
 
 // MARK: - KI-Modell
 
-private struct AISettings: View {
+struct AISettings: View {
     @EnvironmentObject private var settings: AppSettings
     @State private var apiKey = ""
     @State private var models: [String] = []
