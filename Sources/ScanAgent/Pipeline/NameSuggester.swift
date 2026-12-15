@@ -24,7 +24,7 @@ enum NameSuggester {
     Regeln:
     - Bis zu 3 Vorschläge, der beste zuerst.
     - datum: das Datum des Dokuments (Briefdatum, Rechnungsdatum), nicht das Scan-Datum. Unbekannt = "".
-    - absender: Firma, Behörde oder Person, kurz (z. B. "UBS Switzerland AG", "Stadtwerke Kreuzlingen").
+    - absender: Firma, Behörde oder Person, kurz (z. B. "Musterbank AG", "Stadtwerke Musterstadt").
     - art: Dokumentart in einem Wort (z. B. Rechnung, Vertrag, Kündigung, Bestätigung, Zeugnis, Bescheid).
     - thema: 1–4 Wörter zum Inhalt (z. B. "Strom Oktober", "Hundesteuer 2026").
     - Sprache des Dokuments verwenden, keine Sonderzeichen wie / : * ?

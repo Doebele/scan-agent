@@ -2,6 +2,8 @@ import SwiftUI
 import AppKit
 
 struct MenuBarView: View {
+    /// Nur für Screenshots: aufgeklappte Vorschläge je Dateiname.
+    var demoSuggestions: [String: [String]] = [:]
     @EnvironmentObject private var agent: AgentController
     @EnvironmentObject private var settings: AppSettings
     @Environment(\.openSettings) private var openSettings
@@ -35,7 +37,7 @@ struct MenuBarView: View {
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 6) {
-                        ForEach(agent.doneFiles) { DoneRow(file: $0) }
+                        ForEach(agent.doneFiles) { DoneRow(file: $0, demoSuggestions: demoSuggestions[$0.name] ?? []) }
                     }
                 }
                 // Im Menüleisten-Fenster braucht die ScrollView eine feste Höhe, sonst bleibt sie leer.
@@ -133,11 +135,18 @@ struct DoneRow: View {
     @EnvironmentObject private var settings: AppSettings
     let file: DoneFile
 
-    @State private var expanded = false
+    @State private var expanded: Bool
     @State private var loading = false
-    @State private var suggestions: [String] = []
+    @State private var suggestions: [String]
     @State private var customName = ""
     @State private var message: String?
+
+    init(file: DoneFile, demoSuggestions: [String] = []) {
+        self.file = file
+        _suggestions = State(initialValue: demoSuggestions)
+        _expanded = State(initialValue: !demoSuggestions.isEmpty)
+        _customName = State(initialValue: demoSuggestions.isEmpty ? "" : file.name)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {

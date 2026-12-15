@@ -3,11 +3,15 @@ import AppKit
 import ServiceManagement
 
 struct SettingsView: View {
+    @State private var tab: Int
+
+    init(tab: Int = 0) { _tab = State(initialValue: tab) }
+
     var body: some View {
-        TabView {
-            GeneralSettings().tabItem { Label(L("Allgemein"), systemImage: "folder") }
-            ProcessingSettings().tabItem { Label(L("Verarbeitung"), systemImage: "doc.richtext") }
-            AISettings().tabItem { Label(L("KI-Modell"), systemImage: "sparkles") }
+        TabView(selection: $tab) {
+            GeneralSettings().tabItem { Label(L("Allgemein"), systemImage: "folder") }.tag(0)
+            ProcessingSettings().tabItem { Label(L("Verarbeitung"), systemImage: "doc.richtext") }.tag(1)
+            AISettings().tabItem { Label(L("KI-Modell"), systemImage: "sparkles") }.tag(2)
         }
         .frame(width: 560, height: 440)
     }
@@ -15,7 +19,7 @@ struct SettingsView: View {
 
 // MARK: - Allgemein
 
-private struct GeneralSettings: View {
+struct GeneralSettings: View {
     @EnvironmentObject private var settings: AppSettings
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
@@ -78,11 +82,11 @@ private struct FolderRow: View {
 
 // MARK: - Verarbeitung
 
-private struct ProcessingSettings: View {
+struct ProcessingSettings: View {
     @EnvironmentObject private var settings: AppSettings
 
-    private let example = NameSuggestion(datum: "2026-09-24", absender: "UBS Switzerland AG",
-                                         art: "Kündigung", thema: "Restrukturierung")
+    private let example = NameSuggestion(datum: "2026-12-12", absender: "Stadtwerke Musterstadt",
+                                         art: "Rechnung", thema: "Strom November")
 
     var body: some View {
         Form {
@@ -128,7 +132,7 @@ private struct ProcessingSettings: View {
 
 // MARK: - KI-Modell
 
-private struct AISettings: View {
+struct AISettings: View {
     @EnvironmentObject private var settings: AppSettings
     @State private var apiKey = ""
     @State private var models: [String] = []
@@ -211,6 +215,7 @@ private struct AISettings: View {
         }
         .formStyle(.grouped)
         .task(id: settings.providerID) {
+            guard !AppSettings.demoMode else { return }
             apiKey = Keychain.get(settings.providerID) ?? ""
             message = nil
             models = []

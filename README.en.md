@@ -6,12 +6,26 @@ A small macOS menu bar app. It watches a scan folder and prepares new scans for 
 
 ![App icon](Resources/AppIcon.png)
 
+## Screenshots
+
+All data in the images is made up.
+
+| Menu | New name suggestions |
+|---|---|
+| <img src="docs/screenshots/en/menu.png" width="400"> | <img src="docs/screenshots/en/menu-suggestions.png" width="400"> |
+
+**Settings**
+
+| General | Processing | AI Model |
+|---|---|---|
+| <img src="docs/screenshots/en/settings-general.png" width="300"> | <img src="docs/screenshots/en/settings-processing.png" width="300"> | <img src="docs/screenshots/en/settings-ai.png" width="300"> |
+
 ## What the app does with every new document
 
 1. **Create PDF**: images (JPG, PNG, TIFF, HEIC) become PDFs, PDFs stay PDFs
 2. **Text recognition (OCR)**: locally with Apple Vision (German, English, French, Italian)
 3. **Name suggestions**: an AI model (local or cloud) proposes up to 3 names, the best one is used automatically
-4. **Rename** using a pattern, default `{datum}_{absender}_{art}_{thema}` (date, sender, type, subject), e.g. `2026-09-24_UBS_Switzerland_AG_Kündigung_Restrukturierung.pdf`
+4. **Rename** using a pattern, default `{datum}_{absender}_{art}_{thema}` (date, sender, type, subject), e.g. `2026-12-12_Stadtwerke_Musterstadt_Rechnung_Strom_November.pdf`
 5. **Compress** with an invisible text layer so the PDF stays searchable
 6. **File** into the Done folder. The original goes to the Trash. Files that fail go to `Failed`.
 
@@ -99,3 +113,5 @@ On first launch macOS asks whether Scan Agent may access “Documents”. Please
 | `Sources/ScanAgent/Views` | menu and settings window |
 | `Resources` | Info.plist, app icon, translations |
 | `scripts/build-app.sh` | build, create icon, install |
+
+Regenerate screenshots: `build/ScanAgent.app/Contents/MacOS/ScanAgent --screenshots docs/screenshots/en -AppleLanguages "(en)"` (same for `de` and `fr`).

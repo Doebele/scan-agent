@@ -7,6 +7,10 @@ struct ScanAgentApp: App {
     @StateObject private var agent = AgentController.shared
     @StateObject private var settings = AppSettings.shared
 
+    init() {
+        if CommandLine.arguments.contains("--screenshots") { AppSettings.demoMode = true }
+    }
+
     var body: some Scene {
         MenuBarExtra {
             MenuBarView()
@@ -38,5 +42,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Nur in der Menüleiste, kein Dock-Symbol.
         NSApp.setActivationPolicy(.accessory)
+        // ScanAgent --screenshots <ordner>: Doku-Screenshots mit Beispieldaten erzeugen und beenden.
+        let args = CommandLine.arguments
+        if let i = args.firstIndex(of: "--screenshots") {
+            let dir = i + 1 < args.count ? args[i + 1] : "screenshots"
+            Task { @MainActor in
+                Screenshots.renderAll(to: URL(fileURLWithPath: dir))
+                NSApp.terminate(nil)
+            }
+        }
     }
 }

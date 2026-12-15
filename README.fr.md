@@ -6,12 +6,26 @@ Une petite app pour la barre des menus du Mac. Elle surveille un dossier de scan
 
 ![Icône de l’app](Resources/AppIcon.png)
 
+## Captures d’écran
+
+Toutes les données des images sont fictives.
+
+| Menu | Nouvelles propositions de nom |
+|---|---|
+| <img src="docs/screenshots/fr/menu.png" width="400"> | <img src="docs/screenshots/fr/menu-suggestions.png" width="400"> |
+
+**Réglages**
+
+| Général | Traitement | Modèle d’IA |
+|---|---|---|
+| <img src="docs/screenshots/fr/settings-general.png" width="300"> | <img src="docs/screenshots/fr/settings-processing.png" width="300"> | <img src="docs/screenshots/fr/settings-ai.png" width="300"> |
+
 ## Ce que fait l’app avec chaque nouveau document
 
 1. **Créer un PDF** : les images (JPG, PNG, TIFF, HEIC) deviennent des PDF, les PDF restent des PDF
 2. **Reconnaissance de texte (OCR)** : en local avec Apple Vision (allemand, anglais, français, italien)
 3. **Propositions de nom** : un modèle d’IA (local ou cloud) propose jusqu’à 3 noms, le meilleur est utilisé automatiquement
-4. **Renommer** selon un modèle, par défaut `{datum}_{absender}_{art}_{thema}` (date, expéditeur, type, sujet), p. ex. `2026-09-24_UBS_Switzerland_AG_Kündigung_Restrukturierung.pdf`
+4. **Renommer** selon un modèle, par défaut `{datum}_{absender}_{art}_{thema}` (date, expéditeur, type, sujet), p. ex. `2026-12-12_Stadtwerke_Musterstadt_Rechnung_Strom_November.pdf`
 5. **Compresser** avec une couche de texte invisible, pour que le PDF reste consultable par recherche
 6. **Classer** dans le dossier Done. L’original part à la Corbeille. Les fichiers en erreur vont dans `Failed`.
 
@@ -99,3 +113,5 @@ Au premier lancement, macOS demande si Scan Agent peut accéder à « Documents 
 | `Sources/ScanAgent/Views` | menu et fenêtre des réglages |
 | `Resources` | Info.plist, icône, traductions |
 | `scripts/build-app.sh` | compiler, créer l’icône, installer |
+
+Régénérer les captures : `build/ScanAgent.app/Contents/MacOS/ScanAgent --screenshots docs/screenshots/fr -AppleLanguages "(fr)"` (idem pour `de` et `en`).

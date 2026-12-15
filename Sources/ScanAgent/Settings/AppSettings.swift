@@ -92,7 +92,13 @@ final class AppSettings: ObservableObject {
         baseURLOverrides = defaults.dictionary(forKey: "baseURLOverrides") as? [String: String] ?? [:]
     }
 
-    private func save(_ value: Any, _ key: String) { defaults.set(value, forKey: key) }
+    /// Demo-Modus für Screenshots: nichts speichern, keine echten Ordner anfassen.
+    nonisolated(unsafe) static var demoMode = false
+
+    private func save(_ value: Any, _ key: String) {
+        guard !Self.demoMode else { return }
+        defaults.set(value, forKey: key)
+    }
 
     var provider: AIProvider { AIProvider.find(providerID) }
 
