@@ -25,7 +25,7 @@ Toutes les données des images sont fictives.
 1. **Créer un PDF** : les images (JPG, PNG, TIFF, HEIC) deviennent des PDF, les PDF restent des PDF
 2. **Reconnaissance de texte (OCR)** : en local avec Apple Vision (allemand, anglais, français, italien)
 3. **Propositions de nom** : un modèle d’IA (local ou cloud) propose jusqu’à 3 noms, le meilleur est utilisé automatiquement
-4. **Renommer** selon un modèle, par défaut `{datum}_{absender}_{art}_{thema}` (date, expéditeur, type, sujet), p. ex. `2026-09-24_UBS_Switzerland_AG_Kündigung_Restrukturierung.pdf`
+4. **Renommer** selon un modèle, par défaut `{datum}_{absender}_{art}_{thema}` (date, expéditeur, type, sujet), p. ex. `2026-12-12_Stadtwerke_Musterstadt_Rechnung_Strom_November.pdf`
 5. **Compresser** avec une couche de texte invisible, pour que le PDF reste consultable par recherche
 6. **Classer** dans le dossier Done. L’original part à la Corbeille. Les fichiers en erreur vont dans `Failed`.
 

@@ -25,7 +25,7 @@ Alle Daten in den Bildern sind erfunden.
 1. **PDF erstellen**: Bilder (JPG, PNG, TIFF, HEIC) werden zu PDF, PDFs bleiben PDF
 2. **Texterkennung (OCR)**: lokal mit Apple Vision (Deutsch, Englisch, Französisch, Italienisch)
 3. **Namensvorschläge**: ein KI-Modell (lokal oder Cloud) macht bis zu 3 Vorschläge, der beste wird automatisch genommen
-4. **Umbenennen** nach Schema, Standard `{datum}_{absender}_{art}_{thema}`, z. B. `2026-09-24_UBS_Switzerland_AG_Kündigung_Restrukturierung.pdf`
+4. **Umbenennen** nach Schema, Standard `{datum}_{absender}_{art}_{thema}`, z. B. `2026-12-12_Stadtwerke_Musterstadt_Rechnung_Strom_November.pdf`
 5. **Komprimieren** mit unsichtbarer Textebene, damit das PDF durchsuchbar bleibt
 6. **Ablegen** im Done-Ordner. Das Original wandert in den Papierkorb. Fehlerhafte Dateien kommen nach `Failed`.
 
