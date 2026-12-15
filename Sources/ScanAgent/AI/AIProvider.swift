@@ -18,11 +18,11 @@ struct AIProvider: Identifiable, Hashable, Sendable {
     var needsKey: Bool { !isLocal }
 
     static let all: [AIProvider] = [
-        .init(id: "apple", label: "Apple Intelligence (lokal)", kind: .apple,
+        .init(id: "apple", label: L("Apple Intelligence (lokal)"), kind: .apple,
               baseURL: "", isLocal: true, keyURL: nil, keyPlaceholder: ""),
-        .init(id: "ollama", label: "Ollama (lokal)", kind: .openAICompatible,
+        .init(id: "ollama", label: L("Ollama (lokal)"), kind: .openAICompatible,
               baseURL: "http://localhost:11434/v1", isLocal: true, keyURL: nil, keyPlaceholder: ""),
-        .init(id: "lmstudio", label: "LM Studio (lokal)", kind: .openAICompatible,
+        .init(id: "lmstudio", label: L("LM Studio (lokal)"), kind: .openAICompatible,
               baseURL: "http://localhost:1234/v1", isLocal: true, keyURL: nil, keyPlaceholder: ""),
         .init(id: "anthropic", label: "Anthropic (Claude)", kind: .anthropic,
               baseURL: "https://api.anthropic.com/v1", isLocal: false,

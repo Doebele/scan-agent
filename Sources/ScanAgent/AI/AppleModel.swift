@@ -11,7 +11,7 @@ enum AppleModel {
     enum Failure: LocalizedError {
         case unavailable(String)
         var errorDescription: String? {
-            if case .unavailable(let why) = self { return "Apple Intelligence nicht verfügbar: \(why)" }
+            if case .unavailable(let why) = self { return L("Apple Intelligence nicht verfügbar: %@", why) }
             return nil
         }
     }
@@ -24,18 +24,18 @@ enum AppleModel {
             case .available:
                 return nil
             case .unavailable(.deviceNotEligible):
-                return "Dieser Mac unterstützt Apple Intelligence nicht."
+                return L("Dieser Mac unterstützt Apple Intelligence nicht.")
             case .unavailable(.appleIntelligenceNotEnabled):
-                return "Apple Intelligence ist in den Systemeinstellungen ausgeschaltet."
+                return L("Apple Intelligence ist in den Systemeinstellungen ausgeschaltet.")
             case .unavailable(.modelNotReady):
-                return "Das Modell wird noch geladen. Bitte später erneut versuchen."
+                return L("Das Modell wird noch geladen. Bitte später erneut versuchen.")
             case .unavailable:
-                return "Unbekannter Grund."
+                return L("Unbekannter Grund.")
             }
         }
-        return "Benötigt macOS 26 oder neuer."
+        return L("Benötigt macOS 26 oder neuer.")
         #else
-        return "Diese App wurde ohne Apple-Intelligence-Unterstützung gebaut (Xcode 26 nötig)."
+        return L("Diese App wurde ohne Apple-Intelligence-Unterstützung gebaut (Xcode 26 nötig).")
         #endif
     }
 
@@ -48,6 +48,6 @@ enum AppleModel {
             return response.content
         }
         #endif
-        throw Failure.unavailable("Benötigt macOS 26 oder neuer.")
+        throw Failure.unavailable(L("Benötigt macOS 26 oder neuer."))
     }
 }
