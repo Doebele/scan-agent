@@ -61,6 +61,7 @@ struct MenuBarView: View {
         .padding(14)
         .frame(width: 400)
         .onAppear { agent.refreshDoneFiles() }
+        .background(WindowAnchor())
     }
 
     private var recentErrors: [HistoryEntry] {
