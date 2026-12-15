@@ -48,6 +48,7 @@ final class AgentController: ObservableObject {
     // MARK: Überwachung
 
     func restart() {
+        guard !AppSettings.demoMode else { return }
         watcher?.cancel(); watcher = nil
         timer?.invalidate(); timer = nil
 
@@ -72,6 +73,7 @@ final class AgentController: ObservableObject {
 
     /// Ordner prüfen („Jetzt prüfen“ im Menü ruft das ebenfalls auf).
     func scan() {
+        guard !AppSettings.demoMode else { return }
         updateCounts()
         guard !isPaused, !isProcessing else { return }
 
@@ -144,6 +146,7 @@ final class AgentController: ObservableObject {
 
     /// Alle PDFs im Done-Ordner, neueste zuerst, mit Infos aus dem Verlauf.
     func refreshDoneFiles() {
+        guard !AppSettings.demoMode else { return }
         let byName = Dictionary(history.compactMap { e in e.finalName.map { ($0, e) } }, uniquingKeysWith: { a, _ in a })
         doneFiles = files(in: settings.doneFolder)
             .filter { $0.pathExtension.lowercased() == "pdf" }
@@ -153,6 +156,15 @@ final class AgentController: ObservableObject {
                                 size: Int64(values?.fileSize ?? 0), entry: byName[url.lastPathComponent])
             }
             .sorted { $0.date > $1.date }
+    }
+
+    /// Beispieldaten für Screenshots (keine echten Dateien).
+    func loadDemoData(_ files: [DoneFile], history: [HistoryEntry], input: Int, failed: Int) {
+        doneFiles = files
+        self.history = history
+        inputCount = input
+        failedCount = failed
+        status = .idle
     }
 
     // MARK: Nachträglich umbenennen

@@ -3,11 +3,15 @@ import AppKit
 import ServiceManagement
 
 struct SettingsView: View {
+    @State private var tab: Int
+
+    init(tab: Int = 0) { _tab = State(initialValue: tab) }
+
     var body: some View {
-        TabView {
-            GeneralSettings().tabItem { Label(L("Allgemein"), systemImage: "folder") }
-            ProcessingSettings().tabItem { Label(L("Verarbeitung"), systemImage: "doc.richtext") }
-            AISettings().tabItem { Label(L("KI-Modell"), systemImage: "sparkles") }
+        TabView(selection: $tab) {
+            GeneralSettings().tabItem { Label(L("Allgemein"), systemImage: "folder") }.tag(0)
+            ProcessingSettings().tabItem { Label(L("Verarbeitung"), systemImage: "doc.richtext") }.tag(1)
+            AISettings().tabItem { Label(L("KI-Modell"), systemImage: "sparkles") }.tag(2)
         }
         .frame(width: 560, height: 440)
     }
@@ -211,6 +215,7 @@ private struct AISettings: View {
         }
         .formStyle(.grouped)
         .task(id: settings.providerID) {
+            guard !AppSettings.demoMode else { return }
             apiKey = Keychain.get(settings.providerID) ?? ""
             message = nil
             models = []

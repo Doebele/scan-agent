@@ -6,6 +6,20 @@ Une petite app pour la barre des menus du Mac. Elle surveille un dossier de scan
 
 ![Icône de l’app](Resources/AppIcon.png)
 
+## Captures d’écran
+
+Toutes les données des images sont fictives.
+
+| Menu | Nouvelles propositions de nom |
+|---|---|
+| <img src="docs/screenshots/fr/menu.png" width="400"> | <img src="docs/screenshots/fr/menu-suggestions.png" width="400"> |
+
+**Réglages**
+
+| Général | Traitement | Modèle d’IA |
+|---|---|---|
+| <img src="docs/screenshots/fr/settings-general.png" width="300"> | <img src="docs/screenshots/fr/settings-processing.png" width="300"> | <img src="docs/screenshots/fr/settings-ai.png" width="300"> |
+
 ## Ce que fait l’app avec chaque nouveau document
 
 1. **Créer un PDF** : les images (JPG, PNG, TIFF, HEIC) deviennent des PDF, les PDF restent des PDF
@@ -99,3 +113,5 @@ Au premier lancement, macOS demande si Scan Agent peut accéder à « Documents 
 | `Sources/ScanAgent/Views` | menu et fenêtre des réglages |
 | `Resources` | Info.plist, icône, traductions |
 | `scripts/build-app.sh` | compiler, créer l’icône, installer |
+
+Régénérer les captures : `build/ScanAgent.app/Contents/MacOS/ScanAgent --screenshots docs/screenshots/fr -AppleLanguages "(fr)"` (idem pour `de` et `en`).
