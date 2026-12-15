@@ -20,7 +20,7 @@ struct HistoryEntry: Codable, Identifiable, Sendable {
 /// Fehler, bei denen die Datei im Eingang bleibt und später erneut versucht wird.
 struct RetryLaterError: LocalizedError {
     let underlying: Error
-    var errorDescription: String? { "KI nicht erreichbar, neuer Versuch später: \(underlying.localizedDescription)" }
+    var errorDescription: String? { L("KI nicht erreichbar, neuer Versuch später: %@", underlying.localizedDescription) }
 }
 
 /// Die eigentliche Verarbeitung eines Dokuments: PDF → OCR → Namen → Komprimieren → Ablegen.
@@ -62,17 +62,17 @@ enum Processor {
             try PDFTools.writeCompressed(doc, ocr: ocr, dpi: params.dpi, quality: params.quality, to: temp)
             if isPDF, fileSize(temp) >= entry.sizeBefore {
                 try fm.copyItem(at: url, to: target)
-                entry.compression = "\(config.compression.label) (Original war kleiner)"
+                entry.compression = L("%@ (Original war kleiner)", config.compression.label)
             } else {
                 try fm.copyItem(at: temp, to: target)
-                entry.compression = "\(config.compression.label) · \(Int(params.dpi)) dpi · Qualität \(Int(params.quality * 100)) %"
+                entry.compression = L("%@ · %ld dpi · Qualität %ld %%", config.compression.label, Int(params.dpi), Int(params.quality * 100))
             }
         } else if isPDF {
             try fm.copyItem(at: url, to: target)
-            entry.compression = ocr.hadTextLayer ? "Keine (digitales PDF)" : "Aus"
+            entry.compression = ocr.hadTextLayer ? L("Keine (digitales PDF)") : L("Aus")
         } else {
             guard doc.write(to: target) else { throw PDFToolsError.writeFailed }
-            entry.compression = "Aus"
+            entry.compression = L("Aus")
         }
         entry.sizeAfter = fileSize(target)
         entry.finalName = target.lastPathComponent

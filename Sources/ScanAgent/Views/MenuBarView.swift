@@ -18,9 +18,9 @@ struct MenuBarView: View {
 
             // Zähler
             HStack(spacing: 6) {
-                counter("Eingang", agent.inputCount, folder: settings.inputFolder)
-                counter("Done", agent.doneCount, folder: settings.doneFolder)
-                counter("Failed", agent.failedCount, folder: settings.failedFolder)
+                counter(L("Eingang"), agent.inputCount, folder: settings.inputFolder)
+                counter(L("Done"), agent.doneCount, folder: settings.doneFolder)
+                counter(L("Failed"), agent.failedCount, folder: settings.failedFolder)
             }
 
             Divider()
@@ -29,9 +29,9 @@ struct MenuBarView: View {
             ForEach(recentErrors) { HistoryRow(entry: $0) }
 
             // Alle Dokumente im Done-Ordner
-            Text("Dokumente in Done (\(agent.doneFiles.count))").font(.caption).foregroundStyle(.secondary)
+            Text(L("Dokumente in Done (%ld)", agent.doneFiles.count)).font(.caption).foregroundStyle(.secondary)
             if agent.doneFiles.isEmpty {
-                Text("Noch keine Dokumente").font(.callout).foregroundStyle(.secondary)
+                Text(L("Noch keine Dokumente")).font(.callout).foregroundStyle(.secondary)
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 6) {
@@ -46,16 +46,16 @@ struct MenuBarView: View {
 
             // Aktionen
             HStack {
-                Button(agent.isPaused ? "Fortsetzen" : "Pausieren") { agent.isPaused.toggle() }
-                Button("Jetzt prüfen") { agent.scan() }.disabled(agent.isPaused)
+                Button(agent.isPaused ? L("Fortsetzen") : L("Pausieren")) { agent.isPaused.toggle() }
+                Button(L("Jetzt prüfen")) { agent.scan() }.disabled(agent.isPaused)
                 Spacer()
                 Button {
                     NSApp.activate(ignoringOtherApps: true)
                     openSettings()
                 } label: { Image(systemName: "gearshape") }
-                    .help("Einstellungen")
+                    .help(L("Einstellungen"))
                 Button { NSApp.terminate(nil) } label: { Image(systemName: "power") }
-                    .help("Beenden")
+                    .help(L("Beenden"))
             }
         }
         .padding(14)
@@ -70,7 +70,7 @@ struct MenuBarView: View {
 
     private var modelLabel: String {
         let m = settings.currentModel
-        return m.isEmpty ? "\(settings.provider.label) · kein Modell gewählt" : "\(settings.provider.label) · \(m)"
+        return m.isEmpty ? L("%@ · kein Modell gewählt", settings.provider.label) : "\(settings.provider.label) · \(m)"
     }
 
     private var statusColor: Color {
@@ -87,7 +87,7 @@ struct MenuBarView: View {
             NSWorkspace.shared.open(URL(fileURLWithPath: folder))
         } label: {
             VStack(spacing: 2) {
-                Text("\(count)").font(.title3.monospacedDigit().bold())
+                Text(verbatim: "\(count)").font(.title3.monospacedDigit().bold())
                 Text(title).font(.caption2).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity)
@@ -95,7 +95,7 @@ struct MenuBarView: View {
             .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
         }
         .buttonStyle(.plain)
-        .help("\(title)-Ordner öffnen")
+        .help(L("Ordner %@ öffnen", title))
     }
 }
 
@@ -113,7 +113,7 @@ struct HistoryRow: View {
                 if let error = entry.error {
                     Text(error).foregroundStyle(.red)
                 } else {
-                    Text("\(size(entry.sizeBefore)) → \(size(entry.sizeAfter)) · \(entry.compression)")
+                    Text(verbatim: "\(size(entry.sizeBefore)) → \(size(entry.sizeAfter)) · \(entry.compression)")
                 }
                 Text(entry.date.formatted(date: .abbreviated, time: .shortened) + " · " + entry.model)
             }
@@ -149,18 +149,18 @@ struct DoneRow: View {
                 }
                 Spacer(minLength: 4)
                 Button { NSWorkspace.shared.open(file.url) } label: { Image(systemName: "eye") }
-                    .buttonStyle(.borderless).help("Öffnen")
+                    .buttonStyle(.borderless).help(L("Öffnen"))
                 Button {
                     expanded.toggle()
                     if expanded { customName = file.name; if suggestions.isEmpty { load() } }
                 } label: { Image(systemName: expanded ? "chevron.up" : "sparkles") }
-                    .buttonStyle(.borderless).help("Andere Namen vorschlagen")
+                    .buttonStyle(.borderless).help(L("Andere Namen vorschlagen"))
             }
 
             if expanded {
                 VStack(alignment: .leading, spacing: 5) {
                     if loading {
-                        HStack { ProgressView().controlSize(.small); Text("KI denkt nach …").font(.caption) }
+                        HStack { ProgressView().controlSize(.small); Text(L("KI denkt nach …")).font(.caption) }
                     }
                     ForEach(suggestions, id: \.self) { s in
                         Button { apply(s) } label: {
@@ -168,15 +168,15 @@ struct DoneRow: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .buttonStyle(.borderless)
-                        .help("Datei so umbenennen")
+                        .help(L("Datei so umbenennen"))
                     }
                     HStack(spacing: 4) {
-                        TextField("Eigener Name", text: $customName).textFieldStyle(.roundedBorder).font(.caption)
+                        TextField(L("Eigener Name"), text: $customName).textFieldStyle(.roundedBorder).font(.caption)
                             .onSubmit { apply(customName) }
-                        Button("Umbenennen") { apply(customName) }.controlSize(.small)
+                        Button(L("Umbenennen")) { apply(customName) }.controlSize(.small)
                     }
                     HStack {
-                        Button("Neue Vorschläge") { load() }.controlSize(.small).disabled(loading)
+                        Button(L("Neue Vorschläge")) { load() }.controlSize(.small).disabled(loading)
                         ModelMenu().controlSize(.small)
                         if let message { Text(message).font(.caption2).foregroundStyle(.red).lineLimit(2) }
                     }
@@ -202,7 +202,7 @@ struct DoneRow: View {
         Task {
             do {
                 suggestions = try await agent.newSuggestions(for: file)
-                if suggestions.isEmpty { message = "Keine neuen Vorschläge." }
+                if suggestions.isEmpty { message = L("Keine neuen Vorschläge.") }
             } catch {
                 message = error.localizedDescription
             }
@@ -232,24 +232,24 @@ struct ModelMenu: View {
                     settings.providerID = option.provider.id
                 } label: {
                     if option.provider.id == settings.providerID {
-                        Label("\(option.provider.label) · \(option.model)", systemImage: "checkmark")
+                        Label("\(option.provider.label) · \(option.model)" as String, systemImage: "checkmark")
                     } else {
-                        Text("\(option.provider.label) · \(option.model)")
+                        Text(verbatim: "\(option.provider.label) · \(option.model)")
                     }
                 }
             }
             Divider()
-            Button("Weitere Modelle in den Einstellungen …") {
+            Button(L("Weitere Modelle in den Einstellungen …")) {
                 NSApp.activate(ignoringOtherApps: true)
                 openSettings()
             }
         } label: {
-            Label(settings.currentModel.isEmpty ? "Modell" : settings.currentModel, systemImage: "cpu")
+            Label(settings.currentModel.isEmpty ? L("Modell") : settings.currentModel, systemImage: "cpu")
                 .lineLimit(1)
         }
         .menuStyle(.borderlessButton)
         .fixedSize()
-        .help("KI-Modell wechseln")
+        .help(L("KI-Modell wechseln"))
     }
 
     private var options: [(provider: AIProvider, model: String)] {

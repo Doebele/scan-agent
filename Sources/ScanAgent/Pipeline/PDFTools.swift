@@ -10,8 +10,8 @@ enum PDFToolsError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .unreadable(let name): return "Datei kann nicht gelesen werden: \(name)"
-        case .writeFailed: return "PDF konnte nicht geschrieben werden."
+        case .unreadable(let name): return L("Datei kann nicht gelesen werden: %@", name)
+        case .writeFailed: return L("PDF konnte nicht geschrieben werden.")
         }
     }
 }

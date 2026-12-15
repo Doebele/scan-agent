@@ -13,11 +13,11 @@ enum CheckInterval: Int, CaseIterable, Identifiable, Codable {
 
     var label: String {
         switch self {
-        case .immediate: return "Sofort (bei neuer Datei)"
-        case .fiveMinutes: return "Alle 5 Minuten"
-        case .tenMinutes: return "Alle 10 Minuten"
-        case .thirtyMinutes: return "Alle 30 Minuten"
-        case .hourly: return "Jede Stunde"
+        case .immediate: return L("Sofort (bei neuer Datei)")
+        case .fiveMinutes: return L("Alle 5 Minuten")
+        case .tenMinutes: return L("Alle 10 Minuten")
+        case .thirtyMinutes: return L("Alle 30 Minuten")
+        case .hourly: return L("Jede Stunde")
         }
     }
 }
@@ -30,11 +30,11 @@ enum CompressionLevel: String, CaseIterable, Identifiable, Codable {
 
     var label: String {
         switch self {
-        case .off: return "Aus"
-        case .light: return "Leicht"
-        case .medium: return "Mittel"
-        case .strong: return "Stark"
-        case .custom: return "Eigene"
+        case .off: return L("Aus")
+        case .light: return L("Leicht")
+        case .medium: return L("Mittel")
+        case .strong: return L("Stark")
+        case .custom: return L("Eigene")
         }
     }
 

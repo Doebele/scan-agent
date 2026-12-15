@@ -18,8 +18,15 @@
     <string>0.1.0</string>
     <key>CFBundleVersion</key>
     <string>1</string>
+    <!-- Englisch ist Fallback für alle Sprachen ohne eigene Übersetzung -->
     <key>CFBundleDevelopmentRegion</key>
-    <string>de</string>
+    <string>en</string>
+    <key>CFBundleLocalizations</key>
+    <array>
+        <string>en</string>
+        <string>de</string>
+        <string>fr</string>
+    </array>
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
     <!-- Nur Menüleiste, kein Dock-Symbol -->
@@ -32,6 +39,6 @@
         <true/>
     </dict>
     <key>NSDocumentsFolderUsageDescription</key>
-    <string>Scan Agent überwacht deinen Scan-Ordner in „Dokumente“.</string>
+    <string>Scan Agent watches your scan folder in Documents.</string>
 </dict>
 </plist>

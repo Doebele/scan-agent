@@ -15,6 +15,8 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/ScanAgent"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+# Übersetzungen (de, en, fr)
+cp -R Resources/*.lproj "$APP/Contents/Resources/"
 
 # App-Icon aus Resources/AppIcon.png (1024×1024) erzeugen
 ICONSET="build/AppIcon.iconset"

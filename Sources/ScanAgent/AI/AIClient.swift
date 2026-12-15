@@ -9,10 +9,10 @@ enum AIError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .noModel: return "Kein KI-Modell gewählt."
-        case .missingKey(let p): return "Für \(p) fehlt der API-Key."
-        case .http(let code, let body): return "KI-Anfrage fehlgeschlagen (\(code)): \(body.prefix(200))"
-        case .badResponse: return "Unerwartete Antwort vom KI-Modell."
+        case .noModel: return L("Kein KI-Modell gewählt.")
+        case .missingKey(let p): return L("Für %@ fehlt der API-Key.", p)
+        case .http(let code, let body): return L("KI-Anfrage fehlgeschlagen (%ld): %@", code, String(body.prefix(200)))
+        case .badResponse: return L("Unerwartete Antwort vom KI-Modell.")
         }
     }
 }

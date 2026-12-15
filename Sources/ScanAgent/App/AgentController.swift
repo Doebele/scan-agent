@@ -11,9 +11,9 @@ final class AgentController: ObservableObject {
 
         var label: String {
             switch self {
-            case .idle: return "Läuft · wartet auf Scans"
-            case .working(let name): return "Verarbeite \(name)"
-            case .paused: return "Pausiert"
+            case .idle: return L("Läuft · wartet auf Scans")
+            case .working(let name): return L("Verarbeite %@", name)
+            case .paused: return L("Pausiert")
             case .error(let msg): return msg
             }
         }
@@ -118,7 +118,7 @@ final class AgentController: ObservableObject {
                 var entry = HistoryEntry(originalName: url.lastPathComponent)
                 entry.error = error.localizedDescription
                 add(entry)
-                status = .error("Fehler bei \(url.lastPathComponent)")
+                status = .error(L("Fehler bei %@", url.lastPathComponent))
             }
             updateCounts()
         }
@@ -184,14 +184,14 @@ final class AgentController: ObservableObject {
     @discardableResult
     func rename(_ file: DoneFile, to newName: String) -> String? {
         let name = FileNamer.tidy(FileNamer.clean(newName.hasSuffix(".pdf") ? String(newName.dropLast(4)) : newName))
-        guard !name.isEmpty else { return "Der Name darf nicht leer sein." }
+        guard !name.isEmpty else { return L("Der Name darf nicht leer sein.") }
         guard name != file.url.deletingPathExtension().lastPathComponent else { return nil }
         let folder = file.url.deletingLastPathComponent()
         let target = FileNamer.uniqueURL(in: folder, name: name)
         do {
             try FileManager.default.moveItem(at: file.url, to: target)
         } catch {
-            return "Umbenennen fehlgeschlagen: \(error.localizedDescription)"
+            return L("Umbenennen fehlgeschlagen: %@", error.localizedDescription)
         }
         if let i = history.firstIndex(where: { $0.finalName == file.url.lastPathComponent }) {
             history[i].finalName = target.lastPathComponent

@@ -5,9 +5,9 @@ import ServiceManagement
 struct SettingsView: View {
     var body: some View {
         TabView {
-            GeneralSettings().tabItem { Label("Allgemein", systemImage: "folder") }
-            ProcessingSettings().tabItem { Label("Verarbeitung", systemImage: "doc.richtext") }
-            AISettings().tabItem { Label("KI-Modell", systemImage: "sparkles") }
+            GeneralSettings().tabItem { Label(L("Allgemein"), systemImage: "folder") }
+            ProcessingSettings().tabItem { Label(L("Verarbeitung"), systemImage: "doc.richtext") }
+            AISettings().tabItem { Label(L("KI-Modell"), systemImage: "sparkles") }
         }
         .frame(width: 560, height: 440)
     }
@@ -22,23 +22,23 @@ private struct GeneralSettings: View {
 
     var body: some View {
         Form {
-            Section("Ordner") {
-                FolderRow(title: "Eingang (Scans)", path: $settings.inputFolder)
-                FolderRow(title: "Fertig (Done)", path: $settings.doneFolder)
-                FolderRow(title: "Fehler (Failed)", path: $settings.failedFolder)
+            Section(L("Ordner")) {
+                FolderRow(title: L("Eingang (Scans)"), path: $settings.inputFolder)
+                FolderRow(title: L("Fertig (Done)"), path: $settings.doneFolder)
+                FolderRow(title: L("Fehler (Failed)"), path: $settings.failedFolder)
             }
-            Section("Ablauf") {
-                Picker("Ordner prüfen", selection: $settings.interval) {
+            Section(L("Ablauf")) {
+                Picker(L("Ordner prüfen"), selection: $settings.interval) {
                     ForEach(CheckInterval.allCases) { Text($0.label).tag($0) }
                 }
-                Toggle("Original nach Verarbeitung löschen (Papierkorb)", isOn: $settings.deleteOriginal)
-                Toggle("Beim Anmelden starten", isOn: $launchAtLogin)
+                Toggle(L("Original nach Verarbeitung löschen (Papierkorb)"), isOn: $settings.deleteOriginal)
+                Toggle(L("Beim Anmelden starten"), isOn: $launchAtLogin)
                     .onChange(of: launchAtLogin) { _, on in
                         do {
                             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
                             loginError = nil
                         } catch {
-                            loginError = "Geht nur, wenn die App als ScanAgent.app installiert ist."
+                            loginError = L("Geht nur, wenn die App als ScanAgent.app installiert ist.")
                         }
                     }
                 if let loginError { Text(loginError).font(.caption).foregroundStyle(.red) }
@@ -59,9 +59,9 @@ private struct FolderRow: View {
                 Text(path).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
             }
             Spacer()
-            Button("Ändern …") { choose() }
+            Button(L("Ändern …")) { choose() }
             Button { NSWorkspace.shared.open(URL(fileURLWithPath: path)) } label: { Image(systemName: "arrow.up.forward.square") }
-                .help("Im Finder öffnen")
+                .help(L("Im Finder öffnen"))
         }
     }
 
@@ -86,30 +86,30 @@ private struct ProcessingSettings: View {
 
     var body: some View {
         Form {
-            Section("PDF-Komprimierung") {
-                Picker("Stufe", selection: $settings.compression) {
+            Section(L("PDF-Komprimierung")) {
+                Picker(L("Stufe"), selection: $settings.compression) {
                     ForEach(CompressionLevel.allCases) { Text($0.label).tag($0) }
                 }
                 if settings.compression == .custom {
                     HStack {
-                        Text("Auflösung")
+                        Text(L("Auflösung"))
                         Slider(value: $settings.customDPI, in: 72...300, step: 10)
-                        Text("\(Int(settings.customDPI)) dpi").monospacedDigit().frame(width: 60, alignment: .trailing)
+                        Text(verbatim: "\(Int(settings.customDPI)) dpi").monospacedDigit().frame(width: 60, alignment: .trailing)
                     }
                     HStack {
-                        Text("Qualität")
+                        Text(L("Qualität"))
                         Slider(value: $settings.customQuality, in: 0.2...1, step: 0.05)
-                        Text("\(Int(settings.customQuality * 100)) %").monospacedDigit().frame(width: 60, alignment: .trailing)
+                        Text(verbatim: "\(Int(settings.customQuality * 100)) %").monospacedDigit().frame(width: 60, alignment: .trailing)
                     }
                 }
                 Text(compressionHint).font(.caption).foregroundStyle(.secondary)
             }
-            Section("Dateiname") {
-                TextField("Schema", text: $settings.nameTemplate)
-                Text("Platzhalter: {datum} {absender} {art} {thema}").font(.caption).foregroundStyle(.secondary)
-                LabeledContent("Beispiel", value: example.fileName(template: settings.nameTemplate) + ".pdf")
+            Section(L("Dateiname")) {
+                TextField(L("Schema"), text: $settings.nameTemplate)
+                Text(L("Platzhalter: {datum} {absender} {art} {thema}")).font(.caption).foregroundStyle(.secondary)
+                LabeledContent(L("Beispiel"), value: example.fileName(template: settings.nameTemplate) + ".pdf")
                     .font(.caption)
-                Button("Standard wiederherstellen") { settings.nameTemplate = AppSettings.defaultName }
+                Button(L("Standard wiederherstellen")) { settings.nameTemplate = AppSettings.defaultName }
             }
         }
         .formStyle(.grouped)
@@ -117,11 +117,11 @@ private struct ProcessingSettings: View {
 
     private var compressionHint: String {
         switch settings.compression {
-        case .off: return "Datei bleibt unverändert (ohne Textebene). Paperless macht dann selbst die Texterkennung."
-        case .light: return "200 dpi, Qualität 80 %. Sehr gut lesbar, größere Dateien."
-        case .medium: return "150 dpi, Qualität 60 %. Guter Kompromiss (empfohlen)."
-        case .strong: return "110 dpi, Qualität 45 %. Kleine Dateien, Kleingedrucktes wird unscharf."
-        case .custom: return "Eigene Werte."
+        case .off: return L("Datei bleibt unverändert (ohne Textebene). Paperless macht dann selbst die Texterkennung.")
+        case .light: return L("200 dpi, Qualität 80 %. Sehr gut lesbar, größere Dateien.")
+        case .medium: return L("150 dpi, Qualität 60 %. Guter Kompromiss (empfohlen).")
+        case .strong: return L("110 dpi, Qualität 45 %. Kleine Dateien, Kleingedrucktes wird unscharf.")
+        case .custom: return L("Eigene Werte.")
         }
     }
 }
@@ -140,43 +140,43 @@ private struct AISettings: View {
     var body: some View {
         let provider = settings.provider
         Form {
-            Section("Anbieter") {
-                Picker("Anbieter", selection: $settings.providerID) {
-                    Section("Lokal") {
+            Section(L("Anbieter")) {
+                Picker(L("Anbieter"), selection: $settings.providerID) {
+                    Section(L("Lokal")) {
                         ForEach(AIProvider.all.filter(\.isLocal)) { Text($0.label).tag($0.id) }
                     }
-                    Section("Cloud") {
+                    Section(L("Cloud")) {
                         ForEach(AIProvider.all.filter { !$0.isLocal }) { Text($0.label).tag($0.id) }
                     }
                 }
                 if provider.kind == .apple {
-                    Text("Läuft direkt auf dem Mac (ab macOS 26, Apple Intelligence muss eingeschaltet sein). Kostenlos und privat, versteht aber keine Bilder.")
+                    Text(L("Läuft direkt auf dem Mac (ab macOS 26, Apple Intelligence muss eingeschaltet sein). Kostenlos und privat, versteht aber keine Bilder."))
                         .font(.caption).foregroundStyle(.secondary)
                 } else if provider.isLocal {
-                    TextField("Adresse", text: Binding(
+                    TextField(L("Adresse"), text: Binding(
                         get: { settings.baseURLOverrides[provider.id] ?? "" },
                         set: { settings.baseURLOverrides[provider.id] = $0 }),
                         prompt: Text(provider.baseURL))
-                    Text("Leer lassen für die Standardadresse.").font(.caption).foregroundStyle(.secondary)
+                    Text(L("Leer lassen für die Standardadresse.")).font(.caption).foregroundStyle(.secondary)
                 } else {
                     HStack {
-                        SecureField("API-Key", text: $apiKey, prompt: Text(provider.keyPlaceholder))
-                        Button("Speichern") {
+                        SecureField(L("API-Key"), text: $apiKey, prompt: Text(provider.keyPlaceholder))
+                        Button(L("Speichern")) {
                             Keychain.set(apiKey, for: provider.id)
-                            show(apiKey.isEmpty ? "Key gelöscht." : "Key im Schlüsselbund gespeichert.")
+                            show(apiKey.isEmpty ? L("Key gelöscht.") : L("Key im Schlüsselbund gespeichert."))
                             Task { await loadModels() }
                         }
                     }
                     if let keyURL = provider.keyURL, let url = URL(string: keyURL) {
-                        Link("API-Key erstellen ↗", destination: url).font(.caption)
+                        Link(L("API-Key erstellen ↗"), destination: url).font(.caption)
                     }
                 }
             }
-            Section("Modell") {
+            Section(L("Modell")) {
                 HStack {
-                    Picker("Modell", selection: Binding(get: { settings.currentModel },
+                    Picker(L("Modell"), selection: Binding(get: { settings.currentModel },
                                                         set: { settings.currentModel = $0 })) {
-                        if settings.currentModel.isEmpty { Text("Bitte wählen").tag("") }
+                        if settings.currentModel.isEmpty { Text(L("Bitte wählen")).tag("") }
                         if !settings.currentModel.isEmpty && !models.contains(settings.currentModel) {
                             Text(settings.currentModel).tag(settings.currentModel)
                         }
@@ -185,23 +185,23 @@ private struct AISettings: View {
                     Button { Task { await loadModels() } } label: {
                         if loading { ProgressView().controlSize(.small) } else { Image(systemName: "arrow.clockwise") }
                     }
-                    .help("Modellliste aktualisieren (z. B. nach neuer Installation in Ollama/LM Studio)")
+                    .help(L("Modellliste aktualisieren (z. B. nach neuer Installation in Ollama/LM Studio)"))
                 }
                 if provider.kind == .apple {
                     if let appleStatus {
                         Label(appleStatus, systemImage: "hourglass").font(.callout).foregroundStyle(.orange)
-                        Text("Prüfe in den Systemeinstellungen unter „Apple Intelligence & Siri“, ob sie eingeschaltet ist. Nach dem Einschalten lädt macOS das Modell herunter, das kann einige Minuten dauern. Diese Anzeige aktualisiert sich von selbst.")
+                        Text(L("Prüfe in den Systemeinstellungen unter „Apple Intelligence & Siri“, ob sie eingeschaltet ist. Nach dem Einschalten lädt macOS das Modell herunter, das kann einige Minuten dauern. Diese Anzeige aktualisiert sich von selbst."))
                             .font(.caption).foregroundStyle(.secondary)
                     } else {
-                        Label("Bereit", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                        Label(L("Bereit"), systemImage: "checkmark.circle.fill").foregroundStyle(.green)
                     }
                 } else {
                     HStack {
-                        Button("Bilderkennung testen") { Task { await testVision() } }
+                        Button(L("Bilderkennung testen")) { Task { await testVision() } }
                             .disabled(settings.currentModel.isEmpty || loading)
-                        Toggle("Bild der ersten Seite mitsenden", isOn: $settings.sendImageToModel)
+                        Toggle(L("Bild der ersten Seite mitsenden"), isOn: $settings.sendImageToModel)
                     }
-                    Text("Der Text wird immer lokal per OCR erkannt. Das Bild hilft bei schwer lesbaren Scans, braucht aber ein Modell mit Bilderkennung.")
+                    Text(L("Der Text wird immer lokal per OCR erkannt. Das Bild hilft bei schwer lesbaren Scans, braucht aber ein Modell mit Bilderkennung."))
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
@@ -233,19 +233,19 @@ private struct AISettings: View {
 
     private func loadModels() async {
         let p = settings.provider
-        if p.needsKey, Keychain.get(p.id) == nil { show("Bitte zuerst den API-Key eingeben.", error: true); return }
+        if p.needsKey, Keychain.get(p.id) == nil { show(L("Bitte zuerst den API-Key eingeben."), error: true); return }
         loading = true
         defer { loading = false }
         do {
             models = try await client().listModels()
             if models.count == 1, settings.currentModel.isEmpty || p.kind == .apple { settings.currentModel = models[0] }
             if models.isEmpty {
-                show(p.isLocal ? "Keine Modelle installiert." : "Keine Modelle gefunden.", error: true)
+                show(p.isLocal ? L("Keine Modelle installiert.") : L("Keine Modelle gefunden."), error: true)
             } else {
-                show("\(models.count) Modelle gefunden.")
+                show(L("%ld Modelle gefunden.", models.count))
             }
         } catch {
-            show(p.isLocal && p.kind != .apple ? "\(p.label) ist nicht erreichbar. Läuft das Programm?" : error.localizedDescription, error: true)
+            show(p.isLocal && p.kind != .apple ? L("%@ ist nicht erreichbar. Läuft das Programm?", p.label) : error.localizedDescription, error: true)
         }
     }
 
@@ -254,9 +254,9 @@ private struct AISettings: View {
         defer { loading = false }
         do {
             let ok = try await client().testVision()
-            show(ok ? "✓ Das Modell kann Bilder lesen." : "✗ Das Modell hat das Bild nicht richtig gelesen.", error: !ok)
+            show(ok ? L("✓ Das Modell kann Bilder lesen.") : L("✗ Das Modell hat das Bild nicht richtig gelesen."), error: !ok)
         } catch {
-            show("✗ Kein Bild möglich: \(error.localizedDescription)", error: true)
+            show(L("✗ Kein Bild möglich: %@", error.localizedDescription), error: true)
         }
     }
 

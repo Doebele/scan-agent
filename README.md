@@ -1,5 +1,7 @@
 # Scan Agent
 
+🇩🇪 Deutsch · [🇬🇧 English](README.en.md) · [🇫🇷 Français](README.fr.md)
+
 Kleine Mac-App für die Menüleiste. Sie überwacht einen Scan-Ordner und bereitet neue Scans für Paperless vor: Texterkennung, sinnvoller Dateiname, kleinere Datei, Ablage im Zielordner.
 
 ![App-Icon](Resources/AppIcon.png)
@@ -52,6 +54,11 @@ Das Namensschema ist frei wählbar mit den Platzhaltern `{datum}`, `{absender}`,
 - **Lokal:** Apple Intelligence (ab macOS 26, nur Text), Ollama, LM Studio. Installierte Modelle werden automatisch erkannt. Der Knopf ↻ lädt die Liste neu.
 - **Cloud:** Anthropic, OpenAI, Google Gemini, OpenRouter, Mistral, DeepSeek, Grok. Neben jedem Anbieter gibt es einen Link zum Erstellen des API-Keys. Keys liegen im macOS-Schlüsselbund und werden nur einmal eingegeben.
 - „Bilderkennung testen“ prüft, ob ein Modell Bilder lesen kann. Mit „Bild der ersten Seite mitsenden“ bekommt das Modell zusätzlich ein Bild des Scans.
+
+## Sprache
+
+Die App erscheint auf Deutsch, Englisch oder Französisch, passend zur Systemsprache des Mac. Bei allen anderen Sprachen ist sie auf Englisch.
+Die Übersetzungen liegen in `Resources/<sprache>.lproj/Localizable.strings`. Der Schlüssel ist jeweils der deutsche Text.
 
 ## Installieren und aktualisieren
 
